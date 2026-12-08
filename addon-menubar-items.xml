@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PropertyList>
+    <meta>
+        <file-type type="string">FlightGear add-on menu bar items</file-type>
+        <format-version type="int">1</format-version>
+    </meta>
+    <menubar-items>
+        <menu>
+            <label>Achievements</label>
+            <!-- Will be removed after beta phase -->
+            <item>
+                <label>Open advancements.json</label>
+                <binding>
+                    <command>nasal</command>
+                    <script><![CDATA[
+                        var storageDir = globals['__addon[me.container32.Achievements]__']._storageDir;
+                        fgcommand("open-browser", { path: storageDir ~ "/advancements.json" });
+                    ]]></script>
+                </binding>
+            </item>
+            <item>
+                <label>Open stats.json</label>
+                <binding>
+                    <command>nasal</command>
+                    <script><![CDATA[
+                        var storageDir = globals['__addon[me.container32.Achievements]__']._storageDir;
+                        fgcommand("open-browser", { path: storageDir ~ "/stats.json" });
+                    ]]></script>
+                </binding>
+            </item>
+            <item>
+                <label>About</label>
+                <binding>
+                    <command>nasal</command>
+                    <script><![CDATA[
+                        var version = globals['__addon[me.container32.Achievements]__']._addon_version;
+                        canvas.MessageBox.information(
+                            "About",
+                            "Achievements addon " ~ version ~ " by container32@github",
+                            buttons = canvas.MessageBox.Ok
+                        );
+                    ]]></script>
+                </binding>
+            </item>
+        </menu>
+    </menubar-items>
+</PropertyList>

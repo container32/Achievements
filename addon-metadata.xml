@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PropertyList>
+    <meta>
+        <file-type type="string">FlightGear add-on metadata</file-type>
+        <format-version type="int">1</format-version>
+    </meta>
+
+    <addon>
+        <identifier type="string">me.container32.Achievements</identifier>
+        <name type="string">Achievements</name>
+        <version type="string">0.9.0</version>
+
+        <authors>
+            <author>
+                <name type="string">container32</name>
+                <url type="string">https://github.com/container32</url>
+            </author>
+        </authors>
+
+        <short-description type="string">
+            
+        </short-description>
+
+        <long-description type="string">
+            
+        </long-description>
+
+        <license>
+            <designation type="string">MIT</designation>
+            <file type="string">LICENSE</file>
+        </license>
+
+        <min-FG-version type="string">2024.1</min-FG-version>
+        <max-FG-version type="string">none</max-FG-version>
+
+        <urls>
+            <home-page type="string">
+                https://github.com/container32/Achievements
+            </home-page>
+        </urls>
+
+        <tags>
+            <tag type="string">Achievements</tag>
+        </tags>
+    </addon>
+</PropertyList>

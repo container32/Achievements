@@ -1,0 +1,79 @@
+{
+  "biomes": [
+    {
+      "id": "ocean",
+      "name": "Ocean",
+      "materials": ["Ocean"]
+    },
+    {
+      "id": "freshwater_lake",
+      "name": "Freshwater Lake",
+      "materials": ["Lake", "IntermittentLake"]
+    },
+    {
+      "id": "glacier_ice_cap",
+      "name": "Glacier / Ice Cap",
+      "materials": ["Glacier", "PackIce"]
+    },
+    {
+      "id": "tundra",
+      "name": "Tundra",
+      "materials": ["HerbTundra", "BareTundra"]
+    },
+    {
+      "id": "conifer_forest",
+      "name": "Conifer / Taiga Forest",
+      "materials": ["EvergreenForest"]
+    },
+    {
+      "id": "temperate_forest",
+      "name": "Temperate Forest",
+      "materials": ["DeciduousForest", "MixedForest"]
+    },
+    {
+      "id": "tropical_rainforest",
+      "name": "Tropical Rainforest",
+      "materials": ["RainForest"]
+    },
+    {
+      "id": "savanna",
+      "name": "Savanna",
+      "materials": ["Savanna"]
+    },
+    {
+      "id": "grassland_plains",
+      "name": "Grassland / Plains",
+      "materials": ["Grassland"]
+    },
+    {
+      "id": "desert_sand_dunes",
+      "name": "Desert / Sand Dunes",
+      "materials": ["Sand", "BarrenCover"]
+    },
+    {
+      "id": "salt_flats",
+      "name": "Salt Flats",
+      "materials": ["Saline"]
+    },
+    {
+      "id": "swamp_marsh",
+      "name": "Swamp / Marsh",
+      "materials": ["Marsh", "FloodLand", "Bog"]
+    },
+    {
+      "id": "heath_moorland",
+      "name": "Heath / Moorland",
+      "materials": ["Heath", "Scrub"]
+    },
+    {
+      "id": "volcanic_lava_fields",
+      "name": "Volcanic Lava Fields",
+      "materials": ["Lava"]
+    },
+    {
+      "id": "metropolis",
+      "name": "Metropolis",
+      "materials": ["Urban"]
+    }
+  ]
+}
