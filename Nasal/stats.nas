@@ -172,3 +172,7 @@ var recordAircraftFlown = func() {
     }
     _dirty = true;
 };
+
+var getAircraftId = func() {
+    return _aircraftId;
+};

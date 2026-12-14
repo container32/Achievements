@@ -6,7 +6,7 @@ var EARTH_MU = 3.986004418e14;
 var EARTH_OMEGA = 7.2921159e-5;
 
 var TICK_INTERVAL = 0.1;
-var MAX_LANDING_VS_FPM = 600.0;
+var MAX_LANDING_VS_FPM = 800.0;
 var TAXIWAY_UNLOCK_M = 500.0;
 var LONG_DISTANCE_CRUISE_M = 185200.0;
 var LONG_DISTANCE_SPACEFLIGHT_M = 20000000.0; # near half the circumference
@@ -114,6 +114,11 @@ var _checkBiomes = func(lat, lon) {
     }
 };
 
+var isSpaceship = func() {
+    return advancements.hasTag("spaceship") and 
+        !contains(["ufo", "mibs", "bluebird"], stats.getAircraftId());
+};
+
 var resetSession = func() {
     var onGround = utils.isOnGround();
     _state = onGround ? STATE_GROUND : STATE_AIRBORNE;
@@ -124,7 +129,7 @@ var resetSession = func() {
     _lastLat = getprop("/position/latitude-deg");
     _lastLon = getprop("/position/longitude-deg");
     _lastSimTime = getprop("/sim/time/elapsed-sec");
-    _isSpaceship = advancements.hasTag("spaceship");
+    _isSpaceship = isSpaceship();
 
     _taxiwayDistM = 0.0;
     _flightCruiseDistM = 0.0;

@@ -3,11 +3,19 @@ var CHECK_INTERVAL = 0.1;
 
 var _timer = nil;
 var _g_exceeded = false;
-var _max_positive_g = nil;
-var _max_negative_g = nil;
+var _max_positive_g = nil; # m/s^2
+var _max_negative_g = nil; # m/s^2
 var _initialized = false;
 
 var is_airliner = func() {
+    var airliner_prefixes = ["A320", "A330", "737", "777", "787", "MD-11", "MD-8"];
+    var aircraftId = stats.getAircraftId();
+    foreach (var prefix; airliner_prefixes) {
+        if (aircraftId.starts_with(prefix)) {
+            return true;
+        }
+    }
+
     var exclude = ["seaplane", "floats", "fixed-gear", "tail-hook", "helicopter", "airship",
                    "glider", "ga", "fighter", "bomber", "aerobatic", "ultralight"];
     foreach (var tag; exclude) {
@@ -27,6 +35,8 @@ var check_g_force = func() {
     var g = -getprop("/accelerations/pilot/z-accel-fps_sec") * FT2M;
     if (g > _max_positive_g or g < _max_negative_g) {
         _g_exceeded = true;
+        screen.log.write(
+            sprintf("Achievements: airliner structural limit exceeded (%.2f g)", g / G));
     }
 };
 
@@ -74,7 +84,6 @@ var start = func() {
 
     if (_timer != nil) {
         _timer.stop();
-        _timer = nil;
     }
     _timer = maketimer(CHECK_INTERVAL, check_g_force);
     _timer.simulatedTime = true;
@@ -84,5 +93,6 @@ var start = func() {
 var stop = func() {
     if (_timer != nil) {
         _timer.stop();
+        _timer = nil;
     }
 };

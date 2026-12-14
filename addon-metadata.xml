@@ -8,7 +8,7 @@
     <addon>
         <identifier type="string">me.container32.Achievements</identifier>
         <name type="string">Achievements</name>
-        <version type="string">0.9.0</version>
+        <version type="string">0.9.1</version>
 
         <authors>
             <author>
