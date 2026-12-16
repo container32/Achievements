@@ -6,7 +6,7 @@ var EARTH_MU = 3.986004418e14;
 var EARTH_OMEGA = 7.2921159e-5;
 
 var TICK_INTERVAL = 0.1;
-var MAX_LANDING_VS_FPM = 800.0;
+var MAX_LANDING_VS_FPM = 600.0;
 var TAXIWAY_UNLOCK_M = 500.0;
 var LONG_DISTANCE_CRUISE_M = 185200.0;
 var LONG_DISTANCE_SPACEFLIGHT_M = 20000000.0; # near half the circumference
@@ -195,7 +195,8 @@ var _tick = func() {
 
         var validLanding = (!crashed and utils.isOnRunway(lat, lon) and math.abs(_prevVsFpm) <= MAX_LANDING_VS_FPM);
         if (validLanding) {
-            stats.recordLanding(_prevVsFpm);
+            var airspeed = getprop("/velocities/airspeed-kt");
+            stats.recordLanding(airspeed, _prevVsFpm);
             advancements.unlockForCurrentTypes("landing");
 
             var landingAp = airportinfo();

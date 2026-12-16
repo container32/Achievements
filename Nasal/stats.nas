@@ -107,14 +107,17 @@ var recordTakeoff = func() {
     _recordEvent("takeoff");
 };
 
-var recordLanding = func(vs_fpm = nil) {
+var recordLanding = func(airspeed = nil, vs_fpm = nil) {
     _recordEvent("landing");
-    if (vs_fpm != nil and _aircraftId) {
+    if ((airspeed != nil or vs_fpm != nil) and _aircraftId) {
         var entry = _data.stats.landing.by_aircraft[_aircraftId];
-        if (!contains(entry, "vs_fpm") or typeof(entry.vs_fpm) != "hash") {
-            entry.vs_fpm = {};
+        if (!contains(entry, "data") or typeof(entry.data) != "hash") {
+            entry.data = {};
         }
-        entry.vs_fpm[sprintf("%.2f", systime())] = vs_fpm;
+        entry.data[sprintf("%.2f", systime())] = {
+            airspeed_kt: airspeed,
+            vs_fpm: vs_fpm,
+        };
     }
 };
 
