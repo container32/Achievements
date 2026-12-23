@@ -10,8 +10,10 @@ var _initialized = false;
 var is_airliner = func() {
     var airliner_prefixes = ["A320", "A330", "737", "777", "787", "MD-11", "MD-8"];
     var aircraftId = stats.getAircraftId();
+    var items = split(".", aircraftId);
+    var id = items[size(items) - 1];
     foreach (var prefix; airliner_prefixes) {
-        if (aircraftId.starts_with(prefix)) {
+        if (id.starts_with(prefix)) {
             return true;
         }
     }
