@@ -281,12 +281,15 @@ var _populateTypeAdvancements = func(parent, layout, advMap, prefix, title) {
     }
 };
 
-var _populateCountSection = func(parent, layout, bucket, title) {
+var _populateCountSection = func(data, parent, layout, name, title) {
     _addSectionHeader(parent, layout, title);
-    if (typeof(bucket) != "hash") {
+
+    if (!contains(data, name) or typeof(data[name]) != "hash") {
         _addLabelRow(parent, layout, "No data.");
         return;
     }
+    bucket = data[name];
+    aircraft_flown = contains(data, "aircraft_flown") ? data["aircraft_flown"] : {};
 
     var byAc = contains(bucket, "by_aircraft") and typeof(bucket.by_aircraft) == "hash"
         ? bucket.by_aircraft : {};
@@ -300,7 +303,8 @@ var _populateCountSection = func(parent, layout, bucket, title) {
     } else {
         foreach (var ac; acKeys) {
             var cnt = contains(byAc[ac], "count") ? byAc[ac].count : 0;
-            _addLabelRow(parent, layout, sprintf("  %s: %d", ac, cnt));
+            var aircraftName = contains(aircraft_flown, ac) ? aircraft_flown[ac].full_name : ac;
+            _addLabelRow(parent, layout, sprintf("  %s: %d", aircraftName, cnt));
         }
     }
 
@@ -311,7 +315,7 @@ var _populateCountSection = func(parent, layout, bucket, title) {
     } else {
         foreach (var t; typeKeys) {
             var cnt = contains(byType[t], "count") ? byType[t].count : 0;
-            _addLabelRow(parent, layout, sprintf("  %s: %d", t, cnt));
+            _addLabelRow(parent, layout, sprintf("  %s: %d", advancements.localizeTag(t), cnt));
         }
     }
 };
@@ -356,11 +360,13 @@ var StatsDialog = {
 
         # 1. Takeoff tab
         var (p1, l1) = _createScrollTab(m.tabs, "takeoff", "Takeoff", scrollW, scrollH);
-        _populateCountSection(p1, l1, contains(s, "takeoff") ? s.takeoff : nil, "Takeoffs");
+        _populateCountSection(s, p1, l1, "takeoff", "Takeoffs");
         l1.addStretch();
 
         # 2. Flight tab (flight_distance, flight_duration, transit_flight)
         var (p2, l2) = _createScrollTab(m.tabs, "flight", "Flight", scrollW, scrollH);
+        var aircraft_flown = contains(s, "aircraft_flown") ? s["aircraft_flown"] : {};
+
         _addSectionHeader(p2, l2, "Flight Distance");
         var fDist = contains(s, "flight_distance") and typeof(s.flight_distance) == "hash"
             ? s.flight_distance : {};
@@ -369,7 +375,8 @@ var StatsDialog = {
             _addLabelRow(p2, l2, "  (none)");
         } else {
             foreach (var ac; fDistKeys) {
-                _addLabelRow(p2, l2, "  " ~ ac ~ ": " ~ _formatDistance(fDist[ac]));
+                var aircraftName = contains(aircraft_flown, ac) ? aircraft_flown[ac].full_name : ac;
+                _addLabelRow(p2, l2, sprintf(" %s: %s", aircraftName, _formatDuration(fDist[ac])));
             }
         }
 
@@ -381,19 +388,20 @@ var StatsDialog = {
             _addLabelRow(p2, l2, "  (none)");
         } else {
             foreach (var ac; fDurKeys) {
-                _addLabelRow(p2, l2, "  " ~ ac ~ ": " ~ _formatDuration(fDur[ac]));
+                var aircraftName = contains(aircraft_flown, ac) ? aircraft_flown[ac].full_name : ac;
+                _addLabelRow(p2, l2, sprintf(" %s: %s", aircraftName, _formatDuration(fDur[ac])));
             }
         }
 
-        _populateCountSection(p2, l2, contains(s, "transit_flight") ? s.transit_flight : nil, "Transit Flights");
+        _populateCountSection(s, p2, l2, "transit_flight", "Transit Flights");
         l2.addStretch();
 
         # 3. Landing tab (counts + per-landing vs_fpm / airspeed_kt)
         var (p3, l3) = _createScrollTab(m.tabs, "landing", "Landing", scrollW, scrollH);
-        var landingBucket = contains(s, "landing") ? s.landing : nil;
-        _populateCountSection(p3, l3, landingBucket, "Landings");
+        _populateCountSection(s, p3, l3, "landing", "Landings");
 
         _addSectionHeader(p3, l3, "Landing Records");
+        var landingBucket = contains(s, "landing") ? s.landing : nil;
         var hasRecords = false;
         if (typeof(landingBucket) == "hash" and contains(landingBucket, "by_aircraft")
             and typeof(landingBucket.by_aircraft) == "hash") {
@@ -402,7 +410,8 @@ var StatsDialog = {
                 if (typeof(entry) == "hash" and contains(entry, "data")
                     and typeof(entry.data) == "hash" and size(entry.data) > 0) {
                     hasRecords = true;
-                    _addLabelRow(p3, l3, ac ~ ":");
+                    var aircraftName = contains(aircraft_flown, ac) ? aircraft_flown[ac].full_name : ac;
+                    _addLabelRow(p3, l3, aircraftName ~ ":");
                     foreach (var ts; _sortedNumericKeysDesc(entry.data)) {
                         var rec = entry.data[ts];
                         var vs = contains(rec, "vs_fpm") ? rec.vs_fpm : 0.0;
@@ -426,14 +435,12 @@ var StatsDialog = {
         var (p4, l4) = _createScrollTab(m.tabs, "misc", "Misc", scrollW, scrollH);
 
         _addSectionHeader(p4, l4, "Aircraft Flown");
-        var flown = contains(s, "aircraft_flown") and typeof(s.aircraft_flown) == "hash"
-            ? s.aircraft_flown : {};
-        var flownKeys = _sortedKeys(flown);
+        var flownKeys = _sortedKeys(aircraft_flown);
         if (size(flownKeys) == 0) {
             _addLabelRow(p4, l4, "  (none)");
         } else {
             foreach (var ac; flownKeys) {
-                var info = flown[ac];
+                var info = aircraft_flown[ac];
                 var fullName = contains(info, "full_name") ? info.full_name : ac;
                 var cnt = contains(info, "count") ? info.count : 0;
                 var tagStr = (contains(info, "tags") and typeof(info.tags) == "vector" and size(info.tags) > 0)
@@ -458,8 +465,8 @@ var StatsDialog = {
             }
         }
 
-        _populateCountSection(p4, l4, contains(s, "crash") ? s.crash : nil, "Crashes");
-        _populateCountSection(p4, l4, contains(s, "crash_in_air") ? s.crash_in_air : nil, "Crashes in Air");
+        _populateCountSection(s, p4, l4, "crash", "Crashes");
+        _populateCountSection(s, p4, l4, "crash_in_air", "Crashes in Air");
         l4.addStretch();
 
         # Bottom Close button

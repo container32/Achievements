@@ -96,18 +96,20 @@ var _ensureStructure = func() {
     }
 };
 
+var localizeTag = func(tag) {
+    if (contains(_tagLocalization, _language) and contains(_tagLocalization[_language], tag)) {
+        return _tagLocalization[_language][tag];
+    } elsif (contains(_tagLocalization["default"], tag)) {
+        return _tagLocalization["default"][tag];
+    }
+    return tag;
+}
+
 var localizeAdvancement = func(id) {
     if (_language == nil) return id; # localization disabled
     items = split("/", id);
     if (contains(AIRCRAFT_PREFIXES, items[0])) {
-        if (contains(_tagLocalization, _language) and contains(_tagLocalization[_language], items[1])) {
-            tagName = _tagLocalization[_language][items[1]];
-        } elsif (contains(_tagLocalization["default"], items[1])) {
-            tagName = _tagLocalization["default"][items[1]];
-        } else {
-            tagName = items[1];
-        }
-        return sprintf("%s (%s)", items[0], tagName);
+        return sprintf("%s (%s)", items[0], localizeTag(items[1]));
     }
     return string.replace(items[size(items) - 1], "_", " ");
 };
