@@ -16,9 +16,9 @@ See [wiki.flightgear.org/Addon#Installing_an_addon](https://wiki.flightgear.org/
 
 ### Gallery
 
-Achievements:
+Achievements:  
 ![](images/achievements.png)
 
-Statistics:
+Statistics:  
 ![](images/stat_landing.png)
 ![](images/stat_misc.png)
