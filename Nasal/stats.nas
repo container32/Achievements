@@ -68,12 +68,16 @@ var save = func(force = false) {
 
     var err = [];
     var content = json.stringify(_data, nil, 4);
-    call(func { utils.writeFile(_filePath, content); }, [], nil, nil, err);
+    call(func { utils.writeFile(_filePath, content, true); }, [], nil, nil, err);
     if (size(err) == 0) {
         _dirty = false;
     } else {
         logprint(LOG_WARN, "Failed to save stats.json: ", err[0]);
     }
+};
+
+var getData = func() {
+    return _data;
 };
 
 var init = func(storageDir, aircraftId, fullName, allTags, typeTags) {

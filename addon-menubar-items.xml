@@ -7,24 +7,27 @@
     <menubar-items>
         <menu>
             <label>Achievements</label>
-            <!-- Will be removed after beta phase -->
             <item>
-                <label>Open advancements.json</label>
+                <label>Show achievements</label>
                 <binding>
-                    <command>nasal</command>
-                    <script><![CDATA[
-                        var storageDir = globals['__addon[me.container32.Achievements]__']._storageDir;
-                        fgcommand("open-browser", { path: storageDir ~ "/advancements.json" });
-                    ]]></script>
+                <command>nasal</command>
+                <script>globals['__addon[me.container32.Achievements]__'].dialog.showAchievements();</script>
                 </binding>
             </item>
             <item>
-                <label>Open stats.json</label>
+                <label>Show stats</label>
+                <binding>
+                <command>nasal</command>
+                <script>globals['__addon[me.container32.Achievements]__'].dialog.showStats();</script>
+                </binding>
+            </item>
+            <item>
+                <label>Open data folder</label>
                 <binding>
                     <command>nasal</command>
                     <script><![CDATA[
                         var storageDir = globals['__addon[me.container32.Achievements]__']._storageDir;
-                        fgcommand("open-browser", { path: storageDir ~ "/stats.json" });
+                        fgcommand("open-browser", { path: storageDir });
                     ]]></script>
                 </binding>
             </item>

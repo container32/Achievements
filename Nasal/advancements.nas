@@ -1,13 +1,16 @@
 var DATA_VERSION = 1;
+var AIRCRAFT_PREFIXES = ["takeoff", "landing", "transit_flight", "long_distance_cruise", "taxi"];
 
 var _filePath = nil;
 var _allTags = [];
 var _typeTags = [];
-var _dirty = false;
+var _tagLocalization = {};
+var _language = nil;
 
 var _biomeIds = [];
 var _materialToBiome = {};
 
+var _dirty = false;
 var _data = {
     data_version: DATA_VERSION,
     advancements: {},
@@ -20,7 +23,7 @@ var _loadBiomes = func(biomesPath) {
     var err = [];
     var raw = call(func { return io.readfile(biomesPath); }, [], nil, nil, err);
     if (size(err) > 0 or raw == nil) {
-        logprint(LOG_WARN, "Failed to read biomes.json from ", biomesPath);
+        logprint(LOG_WARN, "Failed to load biomes from ", biomesPath);
         return;
     }
 
@@ -33,6 +36,19 @@ var _loadBiomes = func(biomesPath) {
             _materialToBiome[mat] = biome.id;
         }
     }
+};
+
+var _loadTagLocalization = func(localizedTagsPath) {
+    var err = [];
+    var raw = call(func { return io.readfile(localizedTagsPath); }, [], nil, nil, err);
+    if (size(err) > 0 or raw == nil) {
+        logprint(LOG_WARN, "Failed to load aircraft tag localization from ", localizedTagsPath);
+        return;
+    }
+
+    var parsed = json.parse(raw);
+    if (typeof(parsed) != "hash") return;
+    _tagLocalization = parsed;
 };
 
 var _ensureAdvEntry = func(advMap, key) {
@@ -55,7 +71,7 @@ var _ensureStructure = func() {
     var adv = _data.advancements;
 
     foreach (var t; catalog_tags.aircraftTypeTags) {
-        foreach (var prefix; ["takeoff", "landing", "transit_flight", "long_distance_cruise", "taxi"]) {
+        foreach (var prefix; AIRCRAFT_PREFIXES) {
             _ensureAdvEntry(adv, prefix ~ "/" ~ t);
         }
     }
@@ -80,6 +96,22 @@ var _ensureStructure = func() {
     }
 };
 
+var localizeAdvancement = func(id) {
+    if (_language == nil) return id; # localization disabled
+    items = split("/", id);
+    if (contains(AIRCRAFT_PREFIXES, items[0])) {
+        if (contains(_tagLocalization, _language) and contains(_tagLocalization[_language], items[1])) {
+            tagName = _tagLocalization[_language][items[1]];
+        } elsif (contains(_tagLocalization["default"], items[1])) {
+            tagName = _tagLocalization["default"][items[1]];
+        } else {
+            tagName = items[1];
+        }
+        return sprintf("%s (%s)", items[0], tagName);
+    }
+    return string.replace(items[size(items) - 1], "_", " ");
+};
+
 var load = func() {
     if (_filePath == nil) return;
     var err = [];
@@ -94,7 +126,7 @@ var load = func() {
         if (size(err) == 0 and typeof(parsed) == "hash") {
             _data = parsed;
         }
-    } 
+    }
     if (size(err)) {
         logprint(LOG_WARN, "Failed to load advancements.json: ", err[0]);
     }
@@ -107,7 +139,7 @@ var save = func(force = false) {
 
     var err = [];
     var content = json.stringify(_data, nil, 4);
-    call(func { utils.writeFile(_filePath, content); }, [], nil, nil, err);
+    call(func { utils.writeFile(_filePath, content, true); }, [], nil, nil, err);
     if (size(err) == 0) {
         _dirty = false;
     } else {
@@ -115,12 +147,19 @@ var save = func(force = false) {
     }
 };
 
-var init = func(storageDir, biomesPath, allTags, typeTags) {
+var getData = func() {
+    return _data;
+};
+
+var init = func(storageDir, biomesPath, localizedTagsPath, allTags, typeTags) {
     _filePath = storageDir ~ "/advancements.json";
     _allTags = allTags;
     _typeTags = typeTags;
     _dirty = false;
+    _language = getprop("/sim/intl/current-locale");
+
     _loadBiomes(biomesPath);
+    _loadTagLocalization(localizedTagsPath);
     load();
 };
 
@@ -143,7 +182,7 @@ var unlock = func(id) {
 
     adv[id].done = true;
     _dirty = true;
-    screen.log.write("Advancement Unlocked: " ~ id);
+    screen.log.write("Advancement Unlocked: " ~ localizeAdvancement(id));
 };
 
 var unlockForCurrentTypes = func(prefix) {

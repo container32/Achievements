@@ -1,9 +1,32 @@
 var _addon_version = nil;
-var _modules = ["json", "utils", "crash_detect", "catalog_tags", "stats", "advancements", "aircraft_state"]; # listing directories is not supported currently
+var _self = caller(0)[0];
+var _modules = ["json", "utils", "crash_detect", "catalog_tags", "stats", "advancements", "aircraft_state", "dialog"]; # listing directories is not supported currently
 
 var _saveTimer = nil;
 var _fdmListener = nil;
 var _storageDir = nil;
+
+var _loadNasal = func(file, module, target_ns) {
+    var name = "__temp_ns_" ~ module;
+    io.load_nasal(file, name);
+    target_ns[module] = globals[name];
+    delete(globals, name);
+};
+
+var _loadModules = func(basePath, modules, target_ns) {
+    foreach (var mod; modules) {
+        if (!contains(globals, mod)) {
+            _loadNasal(basePath ~ "/Nasal/" ~ mod ~ ".nas", mod, target_ns);
+        }
+    }
+    foreach (var name; modules) {
+        foreach (var mod; modules) {
+            if (mod != name and !contains(target_ns[name], mod)) {
+                target_ns[name][mod] = target_ns[mod];
+            }
+        }
+    }
+};
 
 var _collectAircraftTags = func() {
     var allTags = [];
@@ -35,19 +58,17 @@ var _saveAll = func(force = false) {
 
 var main = func(addon) {
     _storageDir = addon.createStorageDir();
-
-    foreach (var mod; _modules) {
-        if (!contains(globals, mod)) {
-            io.load_nasal(addon.basePath ~ "/Nasal/" ~ mod ~ ".nas", mod);
-        }
-    }
+    _loadModules(addon.basePath, _modules, _self);
 
     var aircraftId = getprop("/sim/aircraft") ?? "unknown";
     var fullName = getprop("/sim/description") ?? aircraftId;
     var (allTags, typeTags) = _collectAircraftTags();
 
+    var biomesPath = addon.basePath ~ "/data/biomes.json";
+    var localizedTagsPath = addon.basePath ~ "/data/localized_tags.json";
     stats.init(_storageDir, aircraftId, fullName, allTags, typeTags);
-    advancements.init(_storageDir, addon.basePath ~ "/data/biomes.json", allTags, typeTags);
+    advancements.init(_storageDir, biomesPath, localizedTagsPath, allTags, typeTags);
+    dialog.init(_storageDir, biomesPath);
 
     stats.recordAircraftFlown();
     _saveAll(true);

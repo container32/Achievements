@@ -1,0 +1,10 @@
+{
+    "default": {
+        "ga": "general aviation",
+        "carrier": "carrier aircraft",
+        "groundvehicle": "ground vehicle",
+        "uav": "UAV",
+        "crop-duster":"crop duster",
+        "bush-plane":"bush plane"
+    }
+}
