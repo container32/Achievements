@@ -21,4 +21,3 @@ Achievements:
 
 Statistics:  
 ![](images/stat_landing.png)
-![](images/stat_misc.png)
